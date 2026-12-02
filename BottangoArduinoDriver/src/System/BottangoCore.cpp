@@ -133,6 +133,7 @@ namespace BottangoCore
 		ServiceFactory::get<StatusLights>()->setDesiredColor(PWR_STATUS_LIGHT, StatusLights::STATUS_COLOR_PWR_ON);
 		ServiceFactory::get<StatusLights>()->setDesiredColor(CONNECTION_STATUS_LIGHT, StatusLights::STATUS_COLOR_RED);
 		ServiceFactory::get<StatusLights>()->setDesiredColor(SIGNAL_STATUS_LIGHT, StatusLights::STATUS_COLOR_RED);
+		ServiceFactory::get<StatusLights>()->forceUpdateLights();
 #endif
 
 #ifdef NAMED_BOARD_STARTUP

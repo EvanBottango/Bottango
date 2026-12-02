@@ -67,6 +67,8 @@ public:
 	 */
 	void pulseSignalLight();
 
+	void forceUpdateLights();
+
 private:
 	static constexpr unsigned long CYCLE_TIME = 3000UL;
 	static constexpr unsigned long PULSE_UP = 1500UL;

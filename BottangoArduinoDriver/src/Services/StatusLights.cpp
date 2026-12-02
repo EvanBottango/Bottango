@@ -1,6 +1,24 @@
 #include "StatusLights.h"
 #ifdef ENABLE_STATUS_LIGHTS
 
+constexpr Color StatusLights::STATUS_COLOR_GREEN;
+constexpr Color StatusLights::STATUS_COLOR_YELLOW;
+constexpr Color StatusLights::STATUS_COLOR_BLUE;
+constexpr Color StatusLights::STATUS_COLOR_PURPLE;
+constexpr Color StatusLights::STATUS_COLOR_RED;
+constexpr Color StatusLights::STATUS_COLOR_BLACK;
+
+constexpr Color StatusLights::STATUS_COLOR_PWR_ON;
+constexpr Color StatusLights::STATUS_COLOR_NO_CONNECTION_SERIAL;
+constexpr Color StatusLights::STATUS_COLOR_NO_CONNECTION_PEER;
+constexpr Color StatusLights::STATUS_COLOR_HAS_CONNECTION;
+constexpr Color StatusLights::STATUS_COLOR_CONNECTION_EXPORT_PLAYBACK;
+constexpr Color StatusLights::STATUS_COLOR_SIGNAL_EXPORT_SD_ERROR;
+constexpr Color StatusLights::STATUS_COLOR_SIGNAL_OFFLINEREADY;
+constexpr Color StatusLights::STATUS_COLOR_SIGNAL_OFFLINEPLAY;
+
+constexpr unsigned long StatusLights::BLINK_SEQUENCE[6];
+
 void StatusLights::init()
 {
 	StatusLightsOutput::init();
@@ -52,6 +70,16 @@ void StatusLights::setLightMode(int light, LightMode mode)
 	{
 		m_lightModes[light] = mode;
 	}
+}
+
+void StatusLights::forceUpdateLights()
+{
+	m_hasOutputColors = false;
+
+	// Maniupulate last output time
+	m_lastOutputTime = millis() - OUTPUT_MIN_INTERVAL_MS - 1;
+
+	updateLights();
 }
 
 void StatusLights::updateLights()
