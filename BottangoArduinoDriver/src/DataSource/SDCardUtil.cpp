@@ -84,7 +84,7 @@ namespace SDCardUtil
 			if (!SD.begin(SDPIN_CS))
 			{
 #ifdef ENABLE_STATUS_LIGHTS
-				ServiceFactory::get<StatusLights>()->setDesiredColor(SIGNAL_STATUS_LIGHT, StatusLights::STATUS_COLOR_SIGNAL_NOSD);
+				ServiceFactory::get<StatusLights>()->setDesiredColor(SIGNAL_STATUS_LIGHT, StatusLights::STATUS_COLOR_SIGNAL_EXPORT_SD_ERROR);
 #endif
 				Outgoing::printOutputStringFlash(F("Can't Mount SD"));
 				Outgoing::printLine();
