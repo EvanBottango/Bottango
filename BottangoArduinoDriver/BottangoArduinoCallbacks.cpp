@@ -127,6 +127,36 @@ namespace Callbacks
         // }
     }
 
+    // called after a custom motor is registered and when the app asks for its position
+    int getEffectorSignal(AbstractEffector *effector, int currentSignal)
+    {
+        // example, read your motor's encoder and return its position in motor signal units
+
+        // char effectorIdentifier[9];
+        // effector->getIdentifier(effectorIdentifier, 9);
+
+        // if (strcmp(effectorIdentifier, "myMotor") == 0)
+        // {
+        //     return myMotor->readEncoderSignal();
+        // }
+        // by default, return the driver's current signal without reading the motor
+        return currentSignal;
+    }
+
+    // called when the app starts or stops using a custom motor as live input
+    void onEffectorLiveInputChanged(AbstractEffector *effector, bool enabled)
+    {
+        // example, disable torque while using the motor as live input and enable it again when done
+
+        // char effectorIdentifier[9];
+        // effector->getIdentifier(effectorIdentifier, 9);
+
+        // if (strcmp(effectorIdentifier, "myMotor") == 0)
+        // {
+        //     myMotor->setTorqueEnabled(!enabled);
+        // }
+    }
+
     // !!!!!!!!!!!!!!!!!!! //
     // !! CUSTOM EVENTS !! //
     // !!!!!!!!!!!!!!!!!!! //
@@ -248,3 +278,6 @@ namespace Callbacks
         // callback when an effector is no longer considered homed, use for you own internal state tracking if needed.
     }
 } // namespace Callbacks
+
+// Allow status lights module to use a user included rgb led library in callbacks file to avoid hardware conflicts
+#include "src/StatusLightsOutputImpl.h"

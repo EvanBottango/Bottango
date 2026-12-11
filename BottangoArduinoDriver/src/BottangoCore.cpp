@@ -707,6 +707,14 @@ namespace BottangoCore
         {
             BasicCommands::registerCustomMotor(splitCommandBuffer);
         }
+        else if (strcmp_P(commandName, BasicCommands::REQUEST_POSITION) == 0)
+        {
+            BasicCommands::requestPosition(splitCommandBuffer);
+        }
+        else if (strcmp_P(commandName, BasicCommands::SET_LIVE_INPUT) == 0)
+        {
+            BasicCommands::setLiveInput(splitCommandBuffer);
+        }
         else if (strcmp_P(commandName, BasicCommands::REGISTER_COLOR_EVENT) == 0)
         {
             BasicCommands::registerColorEvent(splitCommandBuffer);

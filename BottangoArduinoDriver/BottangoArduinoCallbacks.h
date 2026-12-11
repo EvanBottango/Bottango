@@ -15,6 +15,8 @@ namespace Callbacks
     void onEffectorRegistered(AbstractEffector *effector);
     void onEffectorDeregistered(AbstractEffector *effector);
     void effectorSignalOnLoop(AbstractEffector *effector, int signal, bool didChange);
+    int getEffectorSignal(AbstractEffector *effector, int currentSignal);
+    void onEffectorLiveInputChanged(AbstractEffector *effector, bool enabled);
 
     void onCurvedCustomEventMovementChanged(AbstractEffector *effector, float newMovement);
     void onOnOffCustomEventOnOffChanged(AbstractEffector *effector, bool on);

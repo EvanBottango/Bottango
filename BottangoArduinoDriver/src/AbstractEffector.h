@@ -18,6 +18,8 @@ public:
 
     virtual void getIdentifier(char *outArray, short arraySize) = 0;
 
+    virtual void requestPosition();
+
     virtual void setSync(int syncValue);
 
     virtual void setAutoSync(int syncValue);

@@ -1,3 +1,6 @@
+#ifndef StatusLightsOutputImpl_h
+#define StatusLightsOutputImpl_h
+
 #include "../BottangoArduinoModules.h"
 #ifdef ENABLE_STATUS_LIGHTS
 
@@ -5,15 +8,33 @@
 #include "../BottangoArduinoConfig.h"
 
 // Status lights are a fixed, four-pixel WS2812B chain.
+// an additional .h file so it can be included by callbacks file
+// and compile based on if end user has brought in any
+// rgb led library and avoid hardware conflicts
+
 #if defined(ESP32) || defined(ARDUINO_ARCH_ESP32)
-#include <esp32-hal-rmt.h>
+#if defined(FASTLED_VERSION)
+#define STATUS_LIGHTS_USE_FASTLED
+#pragma message("Bottango status lights: ESP32 selected FastLED")
+#elif defined(ADAFRUIT_NEOPIXEL_H)
+#define STATUS_LIGHTS_USE_NEOPIXEL
+#pragma message("Bottango status lights: ESP32 selected Adafruit NeoPixel")
 #else
-#include <FastLED.h>
+#define STATUS_LIGHTS_USE_RMT
+#pragma message("Bottango status lights: ESP32 selected direct RMT")
+#include <esp32-hal-rmt.h>
+#endif
+#else
+#define STATUS_LIGHTS_USE_FASTLED
+#pragma message("Bottango status lights: non-ESP32 selected FastLED")
+#define STATUS_LIGHTS_FASTLED_HEADER <FastLED.h>
+#include STATUS_LIGHTS_FASTLED_HEADER
+#undef STATUS_LIGHTS_FASTLED_HEADER
 #endif
 
 namespace StatusLightsOutput
 {
-#if defined(ESP32) || defined(ARDUINO_ARCH_ESP32)
+#if defined(STATUS_LIGHTS_USE_RMT)
     static const uint32_t RMT_FREQUENCY_HZ = 40000000UL;
     static const uint16_t WS2812_T0H_TICKS = 10;
     static const uint16_t WS2812_T0L_TICKS = 40;
@@ -147,14 +168,14 @@ namespace StatusLightsOutput
         return true;
     }
 
-#else
+#elif defined(STATUS_LIGHTS_USE_FASTLED)
 
     static CRGB outputColors[NUM_STATUS_LED];
 
     void init()
     {
         FastLED.addLeds<WS2812B, STATUS_LED_PIN, GRB>(outputColors, NUM_STATUS_LED);
-        FastLED.clear();
+        fill_solid(outputColors, NUM_STATUS_LED, CRGB::Black);
         FastLED.show();
     }
 
@@ -173,7 +194,37 @@ namespace StatusLightsOutput
         return true;
     }
 
-#endif // ESP32 output
+#elif defined(STATUS_LIGHTS_USE_NEOPIXEL)
+
+    static Adafruit_NeoPixel statusStrip(NUM_STATUS_LED, STATUS_LED_PIN, NEO_GRB + NEO_KHZ800);
+
+    void init()
+    {
+        statusStrip.begin();
+        statusStrip.clear();
+        statusStrip.show();
+    }
+
+    bool write(const Color *colors, int colorCount)
+    {
+        if (colors == nullptr || colorCount != NUM_STATUS_LED)
+        {
+            return false;
+        }
+
+        for (int ledIndex = 0; ledIndex < colorCount; ++ledIndex)
+        {
+            statusStrip.setPixelColor(ledIndex, colors[ledIndex].r, colors[ledIndex].g, colors[ledIndex].b);
+        }
+        statusStrip.show();
+        return true;
+    }
+
+#endif
 } // namespace StatusLightsOutput
 
+#else
+#pragma message("Bottango status lights: disabled")
 #endif // ENABLE_STATUS_LIGHTS
+
+#endif // StatusLightsOutputImpl_h

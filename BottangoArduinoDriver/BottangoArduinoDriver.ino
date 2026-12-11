@@ -1,5 +1,5 @@
-// !!! DRIVER VERSION: 0.8.0e1 !!!
-// !!! Api Version: 9 !!!
+// !!! DRIVER VERSION: 0.8.1p1 !!!
+// !!! Api Version: 10 !!!
 
 #include "src/BottangoCore.h"
 #include "src/BasicCommands.h"

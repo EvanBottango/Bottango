@@ -70,8 +70,14 @@ namespace BasicCommands
     /** Register an On Off Custom Event type effector with a [0] identifier, [1] starting r, [2] starting g, [3] starting b */
     const char REGISTER_COLOR_EVENT[] PROGMEM = "rECColor";
 
-    /** Register a custom motor with an [0]identifier, [1] minSignal, [2] maxSignal, [3] maxSignalPerSec, [4] startingSignal */
+    /** Register a custom motor with an [0]identifier, [1] minSignal, [2] maxSignal, [3] maxSignalPerSec, [4] startingSignal, [5] canReportPosition */
     const char REGISTER_CUSTOM_MOTOR[] PROGMEM = "rMTR";
+
+    /** Request the current position of motor [0]identifier */
+    const char REQUEST_POSITION[] PROGMEM = "rPOS";
+
+    /** Set live input for motor [0]identifier, [1] enabled (1 or 0) */
+    const char SET_LIVE_INPUT[] PROGMEM = "sLI";
 
     /**
      * Command to set a curve on an effector with an
@@ -235,7 +241,7 @@ namespace BasicCommands
     const char HANDSHAKE[] PROGMEM = "btngoHSK";
 
     /** The version code of this driver */
-    const char DRIVER_VERSION[] PROGMEM = "0.8.0e1";
+    const char DRIVER_VERSION[] PROGMEM = "0.8.1p1";
 
     /** Arduino is ready for the next command */
     const char READY[] PROGMEM = "OK\n";
@@ -279,6 +285,10 @@ namespace BasicCommands
     void registerColorEvent(char **args);
 
     void registerCustomMotor(char **args);
+
+    void requestPosition(char **args);
+
+    void setLiveInput(char **args);
 
     void deregisterEffector(char **args);
 

@@ -12,6 +12,10 @@ AbstractEffector::AbstractEffector(int minSignal, int maxSignal)
     }
 }
 
+void AbstractEffector::requestPosition()
+{
+}
+
 void AbstractEffector::setSync(int syncValue)
 {
 }

@@ -9,7 +9,7 @@ address = '127.0.0.1'  						# The server's hostname or IP address
 port = 59225        						# The port used by the server
 log = True									# enable logging
 roundSignalToInt = True						# treat signal as an int (true) or as a float (false)
-apiVersion = "CUSTOM9"						# api version to send in handshake response
+apiVersion = "CUSTOM10"						# api version to send in handshake response
 
 ## callbacks -- !! Put your custom code here !! -- ##
 
@@ -28,6 +28,15 @@ def handleEffectorSetSignal(effectorType, identifier, signal):
 	## !!! Only called when the expected signal changes!!! ##
 	if log:
 		print ("Set signal on " + effectorType + " " + str(identifier) + ": " + str(signal))
+
+def handleEffectorGetSignal(effectorType, identifier, currentSignal):
+	## !!! to report actual position, read your motor here and return the reading in motor signal units !!! ##
+	## !!! by default this returns the driver's current signal without reading the motor !!! ##
+	return currentSignal
+
+def handleEffectorSetLiveInput(effectorType, identifier, enabled):
+	## !!! put any code your motor needs when live input starts (enabled=True) or stops (enabled=False) such as disabling or enabling torque here !!! ##
+	pass
 
 def handleEffectorSetColor(effectorType, identifier, color):
 	## !!! put your color/light callback logic here. !!! ##	

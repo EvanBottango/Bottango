@@ -302,9 +302,35 @@ namespace BasicCommands
         int maxSignal = atoi(args[3]);
         int maxSignalSec = atoi(args[4]);
         int startSignal = atoi(args[5]);
+        bool canReportPosition = atoi(args[6]) != 0;
 
-        CustomMotorEffector *newEffector = new CustomMotorEffector(identifier, minSignal, maxSignal, maxSignalSec, startSignal);
+        CustomMotorEffector *newEffector = new CustomMotorEffector(identifier, minSignal, maxSignal, maxSignalSec, startSignal, canReportPosition);
         BottangoCore::effectorPool.addEffector(newEffector);
+    }
+
+    void requestPosition(char **args)
+    {
+        char *identifier = args[1];
+        AbstractEffector *effector = BottangoCore::effectorPool.getEffector(identifier);
+        if (effector == NULL)
+        {
+            Error::reportError_NoEffectorOnPin(identifier);
+            return;
+        }
+        effector->requestPosition();
+    }
+
+    void setLiveInput(char **args)
+    {
+        char *identifier = args[1];
+        bool enabled = atoi(args[2]) != 0;
+        AbstractEffector *effector = BottangoCore::effectorPool.getEffector(identifier);
+        if (effector == NULL)
+        {
+            Error::reportError_NoEffectorOnPin(identifier);
+            return;
+        }
+        Callbacks::onEffectorLiveInputChanged(effector, enabled);
     }
 
     void deregisterEffector(char **args)
@@ -501,19 +527,19 @@ namespace BasicCommands
     {
         char *identifier = args[1];
 
-        if (strncmp(args[2], BasicCommands::STEPPER_SYNC_MANUALHOME, 3) == 0)
+        if (strcmp_P(args[2], BasicCommands::STEPPER_SYNC_MANUALHOME) == 0)
         {
             BottangoCore::effectorPool.homeEffector(identifier);
         }
-        else if (strncmp(args[2], BasicCommands::STEPPER_SYNC_RESET, 4) == 0)
+        else if (strcmp_P(args[2], BasicCommands::STEPPER_SYNC_RESET) == 0)
         {
             BottangoCore::effectorPool.resetHomeEffector(identifier);
         }
-        else if (strncmp(args[2], BasicCommands::STEPPER_SYNC_AUTO_CLOCKWISE, 4) == 0)
+        else if (strcmp_P(args[2], BasicCommands::STEPPER_SYNC_AUTO_CLOCKWISE) == 0)
         {
             BottangoCore::effectorPool.autoSyncEffector(identifier, 1);
         }
-        else if (strncmp(args[2], BasicCommands::STEPPER_SYNC_AUTO_COUNTERCLOCKWISE, 4) == 0)
+        else if (strcmp_P(args[2], BasicCommands::STEPPER_SYNC_AUTO_COUNTERCLOCKWISE) == 0)
         {
             BottangoCore::effectorPool.autoSyncEffector(identifier, -1);
         }
