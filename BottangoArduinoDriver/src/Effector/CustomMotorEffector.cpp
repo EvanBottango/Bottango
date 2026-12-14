@@ -1,6 +1,6 @@
 #include "CustomMotorEffector.h"
-#include "BottangoCore.h"
-#include "Outgoing.h"
+#include "../System/BottangoCore.h"
+#include "../Communication/Outgoing.h"
 
 CustomMotorEffector::CustomMotorEffector(char *identifier, int minSignal, int maxSignal, int maxSignalSec, int startSignal, bool canReportPosition)
     : LoopDrivenEffector(minSignal, maxSignal, maxSignalSec, startSignal), canReportPosition(canReportPosition)
