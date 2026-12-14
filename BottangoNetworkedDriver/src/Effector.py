@@ -13,8 +13,9 @@ from datetime import datetime
 
 class Effector:
 	
-	def __init__(self, effectorType, identifier, minSignal, maxSignal, maxSignalChangePerSecond, startingSignal):		
+	def __init__(self, effectorType, identifier, minSignal, maxSignal, maxSignalChangePerSecond, startingSignal, canReportPosition=False):
 		self.effectorType = effectorType
+		self.canReportPosition = canReportPosition
 		self.identifier = identifier	
 		self.minSignal = minSignal
 		self.maxSignal = maxSignal
@@ -29,7 +30,14 @@ class Effector:
 
 	def register(self):
 		src.CallbacksAndConfiguration.handleEffectorRegistered(self.effectorType, self.identifier, self.minSignal, self.maxSignal, self.currentSignal)
-		self.setSignal(self.currentSignal)
+		if self.canReportPosition:
+			# Hardware is ready to read. Start tracking from its position without driving it.
+			self.currentSignal = self.getSignal()
+		else:
+			self.setSignal(self.currentSignal)
+
+	def getSignal(self):
+		return src.CallbacksAndConfiguration.handleEffectorGetSignal(self.effectorType, self.identifier, self.currentSignal)
 
 	def deregister(self):
 		src.CallbacksAndConfiguration.handleEffectorDeregistered(self.identifier)
@@ -146,9 +154,6 @@ class Effector:
 				returnSignal = self.currentSignal - maxSignalInElapsedTime        
 		
 
-		if (returnSignal > self.maxSignal):	    
-			returnSignal = self.maxSignal	    
-		elif returnSignal < self.minSignal:
-			returnSignal = self.minSignal	    
-
-		return returnSignal
+		lower = min(self.minSignal, self.maxSignal)
+		upper = max(self.minSignal, self.maxSignal)
+		return max(lower, min(returnSignal, upper))

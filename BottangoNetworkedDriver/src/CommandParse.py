@@ -79,7 +79,20 @@ def registerCustomMotor(params, effectors):			## register a custom motor
 	maxSignal = float(params[3])
 	maxSignalChangePerSecond = float(params[4])
 	startingSignal = int(params[5])
-	effectors[identifier] = Effector("customMotor", identifier, minSignal, maxSignal, maxSignalChangePerSecond, startingSignal)
+	canReportPosition = bool(int(params[6]))
+	effectors[identifier] = Effector("customMotor", identifier, minSignal, maxSignal, maxSignalChangePerSecond, startingSignal, canReportPosition)
+
+def sendPositionResponse(effector):				## report a custom motor's position
+	signal = effector.getSignal()
+	signalRange = effector.maxSignal - effector.minSignal
+	movement = (signal - effector.minSignal) / signalRange if signalRange else 0
+	position = round(movement * 8192)
+	response = "OK\n"
+	response += "sPOS,"
+	response += effector.identifier + ','
+	response += str(position)
+	response += '\n'
+	return response
 
 def registerCurvedEvent(params, effectors):			## register a curved event
 	identifier = params[1]	
@@ -202,7 +215,23 @@ def parseCommand (command, effectors):
 		commandParsed = True
 		return sendHandshakeResponse(split)		
 	
-	# all other commands just execute then send "OK\n" to signal ready for next command
+	if split[0] == "rPOS":
+		effector = effectors.get(split[1])
+		if effector and effector.canReportPosition:
+			return sendPositionResponse(effector)
+		return "OK\n"
+
+	if split[0].strip() == "OK":
+		return "OK\n"
+
+	# The remaining commands share the ready reply below.
+	if split[0] == "sLI":
+		effector = effectors.get(split[1])
+		if effector:
+			enabled = bool(int(split[2]))
+			src.CallbacksAndConfiguration.handleEffectorSetLiveInput(effector.effectorType, effector.identifier, enabled)
+		commandParsed = True
+
 	if split[0] == "tSYN":
 		if log:
 			print ("<- time sync request")
