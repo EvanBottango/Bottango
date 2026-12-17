@@ -19,7 +19,7 @@
 #include "StatusLights.h"
 #endif
 
-#if defined(AUDIO_SD_I2S) && defined(DYNAMIC_VOLUME)
+#ifdef AUDIO_SD_I2S
 #include "I2SHelper.h"
 #endif
 
