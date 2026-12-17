@@ -4,6 +4,10 @@
 #include "../BottangoArduinoConfig.h"
 #include "Outgoing.h"
 
+#if defined(ESP32) && !defined(CONFIG_IDF_TARGET_ESP32)
+#define VSPI FSPI
+#endif
+
 #ifdef ENABLE_STATUS_LIGHTS
 #include "StatusLights.h"
 #endif
