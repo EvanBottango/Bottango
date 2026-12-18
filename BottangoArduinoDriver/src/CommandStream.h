@@ -19,7 +19,12 @@ public:
 private:
     AbstractCommandStreamDataSource *dataSource = nullptr;
     bool shouldLoop = false;
+    bool containsTriggerCurve = false;
+    bool completionGenerationCaptured = false;
+    unsigned long completionGeneration = 0;
     unsigned long timeOfNextCommand = 0;
     unsigned long msEndOfLatestCommand = 0;
+
+    bool effectorUpdateOccurredAfterCompletion();
 };
 #endif

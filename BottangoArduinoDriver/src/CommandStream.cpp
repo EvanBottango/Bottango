@@ -3,6 +3,7 @@
 #include "../BottangoArduinoConfig.h"
 #include "Time.h"
 #include "BottangoCore.h"
+#include "BasicCommands.h"
 
 CommandStream::CommandStream(AbstractCommandStreamDataSource *dataSource)
 {
@@ -24,6 +25,12 @@ void CommandStream::getNextCommand(char *output)
 
     if (output[0] != '\0')
     {
+        if (strncmp_P(output, BasicCommands::SET_TRIGGERCURVE, sizeof(BasicCommands::SET_TRIGGERCURVE) - 1) == 0 &&
+            output[sizeof(BasicCommands::SET_TRIGGERCURVE) - 1] == ',')
+        {
+            containsTriggerCurve = true;
+        }
+
         char outputCopy[MAX_COMMAND_LENGTH] = {0};
         strcpy(outputCopy, output);
         long endTime = BottangoCore::getMSTimeOfCommand(outputCopy, false);
@@ -54,6 +61,11 @@ bool CommandStream::readyForNextCommand()
     // at end of loop
     if (shouldLoop && dataSource->dataComplete && Time::getCurrentTimeInMs() >= msEndOfLatestCommand)
     {
+        if (!effectorUpdateOccurredAfterCompletion())
+        {
+            return false;
+        }
+
         // reset to beginning
 
         BottangoCore::effectorPool.clearAllCurves();
@@ -69,6 +81,7 @@ bool CommandStream::readyForNextCommand()
         dataSource->reset();
         timeOfNextCommand = 0;
         msEndOfLatestCommand = 0;
+        completionGenerationCaptured = false;
 
         Time::syncTime(0);
         return true;
@@ -132,7 +145,30 @@ bool CommandStream::complete()
         return false;
     }
 
-    return dataSource->dataComplete && Time::getCurrentTimeInMs() >= msEndOfLatestCommand;
+    if (!dataSource->dataComplete || Time::getCurrentTimeInMs() < msEndOfLatestCommand)
+    {
+        return false;
+    }
+
+    return effectorUpdateOccurredAfterCompletion();
+}
+
+bool CommandStream::effectorUpdateOccurredAfterCompletion()
+{
+    if (!containsTriggerCurve)
+    {
+        return true;
+    }
+
+    unsigned long currentGeneration = BottangoCore::effectorPool.getUpdateGeneration();
+    if (!completionGenerationCaptured)
+    {
+        completionGeneration = currentGeneration;
+        completionGenerationCaptured = true;
+        return false;
+    }
+
+    return currentGeneration != completionGeneration;
 }
 
 void CommandStream::setShouldLoop()

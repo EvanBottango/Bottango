@@ -152,6 +152,12 @@ void EffectorPool::updateAllDriveTargets()
         effectors.get(i)->updateOnLoop();
         effectors.get(i)->driveOnLoop();
     }
+    ++updateGeneration;
+}
+
+unsigned long EffectorPool::getUpdateGeneration() const
+{
+    return updateGeneration;
 }
 
 void EffectorPool::deregisterAll()

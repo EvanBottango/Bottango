@@ -298,6 +298,15 @@ void SDCardCommandStreamDataSource::updateOnLoop()
 void SDCardCommandStreamDataSource::getNextCommand(char *output, bool shouldLoop, bool peek)
 {
     cardReadBuffer.getNextTxt(output, peek);
+    size_t len = strlen(output);
+    if (len > 0 && output[len - 1] == '\n')
+    {
+        output[--len] = '\0';
+        if (len > 0 && output[len - 1] == '\r')
+        {
+            output[len - 1] = '\0';
+        }
+    }
 
     if (!peek)
     {
