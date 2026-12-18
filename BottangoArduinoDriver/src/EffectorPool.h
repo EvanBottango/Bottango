@@ -31,6 +31,8 @@ public:
 
     void updateAllDriveTargets();
 
+    unsigned long getUpdateGeneration() const;
+
     void deregisterAll();
 
     void clearAllCurves();
@@ -41,6 +43,7 @@ public:
 
 private:
     CircularArray<AbstractEffector> effectors = CircularArray<AbstractEffector>(MAX_REGISTERED_EFFECTORS);
+    unsigned long updateGeneration = 0;
 };
 
 #endif // BOTTANGOARDUINO_SERVOPOOL_H

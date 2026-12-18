@@ -846,6 +846,10 @@ namespace BottangoCore
                 unsigned long startTime = getMSTimeOfCommand(cmdCopy, true);
                 time = startTime + atol(splitCommandBuffer[3]);
             }
+            else if (strcmp_P(commandName, BasicCommands::SET_TRIGGERCURVE) == 0)
+            {
+                time = getMSTimeOfCommand(cmdCopy, true);
+            }
         }
 
         return time;
