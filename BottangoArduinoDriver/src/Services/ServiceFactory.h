@@ -8,10 +8,10 @@
 
 // Forward declarations
 // Communication chain
-/*class SerialSource;
+class SerialSource;
 class AsciiCmdDecoder;
 class Parser;
-class CommandDecoder;*/
+class CommandDecoder;
 
 // Data sources
 class DataSource;
@@ -58,7 +58,7 @@ public:
 
 	/**
 	 * @brief Wires service dependencies together. Is called once after setup(), before init.
-	 * @details Sets all necessary cross-references between services (e.g., decoder->setDataSource()).
+	 * @details Sets all necessary cross-references between services (e.g., decoder->setPrimaryDataSource()).
 	 */
 	static void wireServices();
 
@@ -123,9 +123,9 @@ public:
 
 private:
 	// === Core Services (always present) ===
-	/*SerialSource* m_serialSource = nullptr;
+	SerialSource* m_serialSource = nullptr;
 	AsciiCmdDecoder* m_asciiDecoder = nullptr;
-	Parser* m_parser = nullptr;*/
+	Parser* m_parser = nullptr;
 
 #ifdef OFFLINE_DATA_SOURCE_ENABLED
 	// ToDo: Turned off during this step of staged refactor
@@ -243,11 +243,10 @@ private:
 };
 
 // === Template Specializations for get<T>() ===
-// ToDo: Turned off during this step of staged refactor
-//template<> inline SerialSource* ServiceFactory::get_Impl<SerialSource>() { return m_serialSource; }
-//template<> inline AsciiCmdDecoder* ServiceFactory::get_Impl<AsciiCmdDecoder>() { return m_asciiDecoder; }
-//template<> inline CommandDecoder* ServiceFactory::get_Impl<CommandDecoder>() { return reinterpret_cast<CommandDecoder*>(m_asciiDecoder); }
-//template<> inline Parser* ServiceFactory::get_Impl<Parser>() { return m_parser; }
+template<> inline SerialSource* ServiceFactory::get_Impl<SerialSource>() const { return m_serialSource; }
+template<> inline AsciiCmdDecoder* ServiceFactory::get_Impl<AsciiCmdDecoder>() const { return m_asciiDecoder; }
+template<> inline CommandDecoder* ServiceFactory::get_Impl<CommandDecoder>() const { return reinterpret_cast<CommandDecoder*>(m_asciiDecoder); }
+template<> inline Parser* ServiceFactory::get_Impl<Parser>() const { return m_parser; }
 
 #ifdef OFFLINE_DATA_SOURCE_ENABLED
 // ToDo: Turned off during this step of staged refactor

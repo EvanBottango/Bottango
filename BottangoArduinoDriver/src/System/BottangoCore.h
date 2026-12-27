@@ -3,6 +3,7 @@
 #include <Arduino.h>
 #include "Time.h"
 #include "EffectorPool.h"
+#include "BottangoCoreStatus.h"
 #include "../../BottangoArduinoConfig.h"
 #include "../../BottangoArduinoCallbacks.h"
 #include "../../BottangoArduinoModules.h"
@@ -59,8 +60,6 @@ namespace BottangoCore
 
 	extern EffectorPool effectorPool;
 	extern AbstractMultiMessageOutgoingSource* activeOutgoingMultimessage;
-	extern bool initialized;
-	extern bool handshake;
 	extern char delimiters[];
 
 	extern char serialCommandBuffer[MAX_COMMAND_LENGTH];
@@ -69,8 +68,6 @@ namespace BottangoCore
 	extern unsigned long timeOfLastChar;
 	extern bool commandInProgress;
 	extern char* splitCommandBuffer[COMMANDS_PARAMS_SIZE];
-
-	void initUSBSerialComms();
 
 	bool rcvAvailable(bool secondary);
 	char readNextChar(bool secondary);

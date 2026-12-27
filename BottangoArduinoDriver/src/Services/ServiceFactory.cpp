@@ -2,12 +2,11 @@
 #include "../System/BottangoCore.h"
 
 // ToDo: Turned off during this step of staged refactor
-/*#include "../DataSource/SerialSource.h"
-#include "../DataSource/SdCardSource.h"*/
+#include "../DataSource/SerialSource.h"
+//#include "../DataSource/SdCardSource.h"
 
-// ToDo: Turned off during this step of staged refactor
-/*#include "../Communication/AsciiCmdDecoder.h"
-#include "../Communication/Parser.h"*/
+#include "../Communication/AsciiCmdDecoder.h"
+#include "../Communication/Parser.h"
 
 // ToDo: Turned off during this step of staged refactor
 //#include "../Modules/StopButtonModule.h"
@@ -43,10 +42,9 @@ T* ServiceFactory::createModule()
 void ServiceFactory::setup_Impl()
 {
 	// ==== Create Core Modules ====
-	// ToDo: Turned off during this step of staged refactor
-	//m_serialSource = createModule<SerialSource>();
-	//m_asciiDecoder = createModule<AsciiCmdDecoder>();
-	//m_parser = createModule<Parser>();
+	m_serialSource = createModule<SerialSource>();
+	m_asciiDecoder = createModule<AsciiCmdDecoder>();
+	m_parser = createModule<Parser>();
 
 #ifdef OFFLINE_DATA_SOURCE_ENABLED
 	// ToDo: Turned off during this step of staged refactor
@@ -85,22 +83,22 @@ void ServiceFactory::setup_Impl()
 
 void ServiceFactory::wireModules_Impl() const
 {
-	// ToDo: Turned off during this step of staged refactor
 	// ==== Wire Serial Source ====
-	/*m_serialSource->setActiveSource(true);
+	// Nothing to do here
 
 	// ==== Wire Decoder ====
-	m_asciiDecoder->setDataSource(m_serialSource);
+	m_asciiDecoder->setPrimaryDataSource(m_serialSource);
 
 	// ==== Wire Parser ====
 	m_parser->setCommandDecoder(m_asciiDecoder);
 
 #ifdef RELAY_SUPPORTED
+	// ToDo: Turned off during this step of staged refactor
 	// ==== Wire Relay Coms ====
-	static OutgoingRelayImpl outgoingRelay;
-	OutgoingRelay::bind(&outgoingRelay);
-	outgoingRelay.setRelayComs(m_relayComs);
-#endif*/
+	//static OutgoingRelayImpl outgoingRelay;
+	//OutgoingRelay::bind(&outgoingRelay);
+	//outgoingRelay.setRelayComs(m_relayComs);
+#endif
 
 	// ==== Setup Output bindings ====
 	static OutgoingSerialImpl outgoingSerialImpl;

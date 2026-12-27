@@ -1,4 +1,5 @@
 #include "BottangoCore.h"
+#include "../DataSource/SerialSource.h"
 #include "../../BottangoArduinoModules.h"
 #include "Errors.h"
 
@@ -53,8 +54,6 @@ namespace BottangoCore
 
 	char delimiters[] = ",";
 
-	bool initialized = false;
-	bool handshake = false;
 #if defined(USE_CODE_COMMAND_STREAM) || defined(USE_SD_CARD_COMMAND_STREAM)
 	CommandStreamProvider* commandStreamProvider = nullptr;
 #endif
@@ -102,8 +101,7 @@ namespace BottangoCore
 		activeOutgoingMultimessage->initializeMultiMessage();
 	}
 
-    void
-    bottangoSetup()
+    void bottangoSetup()
     {
         // take pins low on launch
 #ifdef PIN_LOW_LAUNCH
@@ -143,8 +141,6 @@ namespace BottangoCore
         // init comms types
 #if defined(RELAY_SUPPORTED)
 		initRelayComs();
-#elif defined(USE_USB_SERIAL)
-		initUSBSerialComms();
 #elif defined(USE_ESP32_WIFI)
 		initESP32WifiComs();
 #endif
@@ -162,9 +158,6 @@ namespace BottangoCore
 			ServiceFactory::get<StatusLights>()->setDesiredColor(CONNECTION_STATUS_LIGHT, StatusLights::STATUS_COLOR_NO_CONNECTION_SERIAL);
 			ServiceFactory::get<StatusLights>()->setLightMode(CONNECTION_STATUS_LIGHT, StatusLights::LightMode::MODE_BLINK);
 		}
-#else
-		ServiceFactory::get<StatusLights>()->setDesiredColor(CONNECTION_STATUS_LIGHT, StatusLights::STATUS_COLOR_NO_CONNECTION_SERIAL);
-		ServiceFactory::get<StatusLights>()->setLightMode(CONNECTION_STATUS_LIGHT, StatusLights::LightMode::MODE_BLINK);
 #endif
 		ServiceFactory::get<StatusLights>()->setDesiredColor(SIGNAL_STATUS_LIGHT, StatusLights::STATUS_COLOR_BLACK);
 		ServiceFactory::get<StatusLights>()->setDesiredColor(USER_STATUS_LIGHT, StatusLights::STATUS_COLOR_BLACK);
@@ -194,26 +187,6 @@ namespace BottangoCore
 
 #ifdef STOP_BUTTON_SUPPORTED
 		pinMode(STOP_BUTTON_PIN, STOP_INPUT_TYPE);
-#endif
-	}
-
-	void initUSBSerialComms()
-	{
-		Serial.begin(BAUD_RATE);
-#ifdef RELAY_SUPPORTED
-		if (isRelayPeer)
-		{
-			Outgoing::setSecondaryPeerOutgoing(true);
-		}
-#endif
-		Outgoing::printLine();
-		Outgoing::printOutputStringPROGMEM(BasicCommands::BOOT);
-		Outgoing::printLine();
-#ifdef RELAY_SUPPORTED
-		if (isRelayPeer)
-		{
-			Outgoing::setSecondaryPeerOutgoing(false);
-		}
 #endif
 	}
 
@@ -999,12 +972,13 @@ namespace BottangoCore
 
 	void uninitialize()
 	{
-		BottangoCore::effectorPool.deregisterAll();
-		while (Serial.available() > 0)
-		{
-			char t = Serial.read();
-		}
+		BottangoCore::effectorPool.deregisterAll();		
 		initialized = false;
+		handshake = false;
+
+		//  ==== Reset data sources ====
+		ServiceFactory::get<SerialSource>()->resetBuffer();
+
 		commandInProgress = false;
 		serialCommandIdx = 0;
 		serialCommandBuffer[serialCommandIdx] = '\0';
@@ -1433,7 +1407,8 @@ namespace BottangoCore
 		}
 
 #elif defined(USE_USB_SERIAL)
-		return Serial.available() > 0;
+		//return Serial.available() > 0;
+		return false;
 
 #elif defined(USE_ESP32_WIFI)
 		return client.available() > 0;
@@ -1464,7 +1439,8 @@ namespace BottangoCore
 			return Serial.read();
 		}
 #elif defined(USE_USB_SERIAL)
-		return Serial.read();
+		//return Serial.read();
+		return '\0';
 
 #elif defined(USE_ESP32_WIFI)
 		return client.read();
