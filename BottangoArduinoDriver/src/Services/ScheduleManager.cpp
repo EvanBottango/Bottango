@@ -4,10 +4,10 @@
 #include "../../BottangoArduinoModules.h"
 #include "../Communication/OutgoingR.h"
 
-/*#include "../DataSource/SerialSource.h"
+#include "../DataSource/SerialSource.h"
 #include "../Communication/AsciiCmdDecoder.h"
 #include "../Communication/Parser.h"
-#include "../Modules/AnimationPlaybackControl.h"
+/*#include "../Modules/AnimationPlaybackControl.h"
 #include "../DataSource/EspNowSource.h"
 #include "../DataSource/RS485Source.h"
 #include "../Modules/RelayComs/Relay.h"
@@ -28,7 +28,7 @@ void ScheduleManager::composeServiceList()
 
 	static ISchedulable* const orderedServices[] =
 	{
-		//ServiceFactory::get<SerialSource>(),				// [Core] - Serial Source
+		ServiceFactory::get<SerialSource>(),				// [Core] - Serial Source
 
 #ifdef RELAY_SUPPORTED
 		//ServiceFactory::get<Relay>(),						// [Optional] - Relay Communications
@@ -40,8 +40,8 @@ void ScheduleManager::composeServiceList()
 #endif
 #endif		
 
-		//ServiceFactory::get<AsciiCmdDecoder>(),				// [Core] - Command Decoder		
-		//ServiceFactory::get<Parser>(),						// [Core] - Command Parser
+		ServiceFactory::get<AsciiCmdDecoder>(),				// [Core] - Command Decoder		
+		ServiceFactory::get<Parser>(),						// [Core] - Command Parser
 
 #ifdef STOP_BUTTON_SUPPORTED
 		//ServiceFactory::get<StopButtonModule>(),			// [Optional] - Stop Button
